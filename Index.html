@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NurAlQuran - Hifz, Hadith & Daily Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .arabic-text {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            direction: rtl;
+            line-height: 2.55;
+            letter-spacing: 0.01em;
+        }
+        .mushaf-bismillah {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            direction: rtl;
+            line-height: 2.2;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-24">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="moon" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 leading-tight">NurAlQuran</h1>
+                    <p class="text-[11px] font-medium text-emerald-700 tracking-wide uppercase">Quran • Hadith • Qibla</p>
+                </div>
+            </button>
+            <div id="hijri-badge" class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-100">
+                Loading Date...
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto px-4 py-5 space-y-6">
+
+        <!-- TAB: HOME -->
+        <section id="tab-home" class="space-y-5">
+            <!-- Greeting Banner -->
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-600 rounded-3xl p-6 text-white shadow-md">
+                <p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider mb-1">Assalamu Alaikum</p>
+                <h2 class="text-2xl font-bold leading-snug">Your Daily Islamic Companion</h2>
+                <p class="text-emerald-50 text-sm mt-1.5 opacity-95">Read & memorize the Quran, check Qibla & prayer times, reflect on authentic Hadiths, and track your daily habits.</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="switchTab('quran')" class="px-4 py-2 rounded-full bg-white text-emerald-800 text-xs font-bold shadow-sm hover:bg-emerald-50 transition">
+                        Open Quran
+                    </button>
+                    <button onclick="switchTab('prayers')" class="px-4 py-2 rounded-full bg-emerald-800/60 text-white text-xs font-semibold border border-emerald-400/40 hover:bg-emerald-800 transition">
+                        Qibla & Prayers
+                    </button>
+                </div>
+            </div>
+
+            <!-- Featured Authentic Hadith Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Hadith of the Day</span>
+                    <button onclick="switchTab('hadiths')" class="text-xs font-semibold text-emerald-700 hover:underline">See all &rarr;</button>
+                </div>
+                <p id="home-hadith-text" class="text-sm text-slate-800 font-medium leading-relaxed pt-1"></p>
+                <p id="home-hadith-ref" class="text-xs text-slate-500 font-semibold"></p>
+            </div>
+
+            <!-- Quick Access Grid -->
+            <div>
+                <h3 class="text-sm font-bold text-slate-800 mb-3 px-1">Explore Features</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="switchTab('quran')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition text-left space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Quran & Hifz</p>
+                            <p class="text-[11px] text-slate-500">Read, blur to memorize & recite</p>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('prayers')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition text-left space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="compass" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Qibla & Prayers</p>
+                            <p class="text-[11px] text-slate-500">Accurate Kaaba direction & times</p>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('hadiths')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition text-left space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                            <i data-lucide="scroll-text" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Authentic Hadiths</p>
+                            <p class="text-[11px] text-slate-500">Sahih al-Bukhari & Muslim</p>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('months')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition text-left space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Islamic Months</p>
+                            <p class="text-[11px] text-slate-500">Ramadan & the 12 Hijri months</p>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('habits')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition text-left space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Daily Habits</p>
+                            <p class="text-[11px] text-slate-500">Track prayers & good deeds</p>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('tasbih')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition text-left space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Digital Tasbih</p>
+                            <p class="text-[11px] text-slate-500">Dhikr counter</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: QURAN -->
+        <section id="tab-quran" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <select id="surah-select" onchange="loadSurah(this.value)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="1">1. Al-Fatihah (The Opening)</option>
+                    <option value="112">112. Al-Ikhlas (The Sincerity)</option>
+                    <option value="113">113. Al-Falaq (The Daybreak)</option>
+                    <option value="114">114. An-Nas (Mankind)</option>
+                    <option value="36">36. Ya-Sin</option>
+                    <option value="67">67. Al-Mulk</option>
+                    <option value="18">18. Al-Kahf</option>
+                    <option value="55">55. Ar-Rahman</option>
+                </select>
+                <div class="flex bg-slate-100 p-1 rounded-xl shrink-0">
+                    <button id="mode-learn" onclick="setQuranMode('learn')" class="flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm text-emerald-700 whitespace-nowrap">Read &amp; Listen</button>
+                    <button id="mode-memorize" onclick="setQuranMode('memorize')" class="flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 whitespace-nowrap">Memorize &amp; Recite</button>
+                </div>
+            </div>
+
+            <!-- Read & Listen Toolbar (Only visible in Learn mode) -->
+            <div id="read-listen-bar" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="sheikh-select" onchange="onSheikhChange()" class="text-xs bg-amber-50/60 border border-amber-200 rounded-full px-3 py-2 font-semibold text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <option value="alafasy">Mishary Rashid Alafasy</option>
+                            <option value="sudais">Abdul Rahman Al-Sudais</option>
+                            <option value="dosari">Yasser Al-Dosari</option>
+                        </select>
+                        <button onclick="playSheikhAudio()" id="sheikh-btn" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            <span id="sheikh-label">Listen (Sheikh)</span>
+                        </button>
+                    </div>
+                    <button onclick="toggleTranslation()" id="trans-toggle-btn" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                        <i data-lucide="languages" class="w-4 h-4"></i>
+                        <span id="trans-toggle-label">Show Translation</span>
+                    </button>
+                </div>
+                <audio id="sheikh-audio" class="w-full hidden mt-1" controls></audio>
+            </div>
+
+            <!-- Memorize & Recite Toolbar (Only visible in Memorize mode) -->
+            <div id="memorize-recite-bar" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="mic" class="w-4 h-4 text-emerald-600"></i> My Recitation
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="speech-lang" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 font-medium text-slate-700">
+                            <option value="ar-SA">Arabic</option>
+                            <option value="en-US">English</option>
+                        </select>
+                        <button id="mic-btn" onclick="toggleSpeechRecognition()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 transition">
+                            <span id="mic-ring" class="w-2 h-2 rounded-full bg-rose-300 animate-ping hidden"></span>
+                            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                            <span id="mic-label">Recite</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hidden/compact live transcript for debugging mic only -->
+                <input id="recitation-input" type="hidden" value="">
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span id="mic-status" class="text-xs text-slate-500">Tap <b>Recite</b> — recite at your own pace, words gently turn <b>green</b>.</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="testRandomSurah()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 transition">
+                            Test Me (Random)
+                        </button>
+                        <button onclick="revealNextHintWord()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100 transition">
+                            Stuck? Hint
+                        </button>
+                        <button onclick="resetRecitationProgress()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-200 transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+                <div id="recitation-feedback" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm"></div>
+            </div>
+
+            <!-- Big Full-Width Mushaf Display -->
+            <div id="quran-display-area" class="bg-amber-50/20 rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-amber-200/70 space-y-6">
+                <p class="text-center text-sm text-slate-400 py-8">Loading Surah...</p>
+            </div>
+        </section>
+
+        <!-- TAB: PRAYERS & QIBLA -->
+        <section id="tab-prayers" class="hidden space-y-5">
+            <!-- Qibla Card -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-center space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-slate-900">Qibla Direction</h2>
+                    <span id="qibla-deg-badge" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">130° SE</span>
+                </div>
+                <p class="text-xs text-slate-500">Uses the exact great-circle formula to the Kaaba (21.4225° N, 39.8262° E)—same math used by Muslim Pro and Google Qibla Finder.</p>
+
+                <!-- Compass Dial -->
+                <div class="relative w-56 h-56 mx-auto rounded-full border-4 border-slate-100 bg-gradient-to-b from-slate-50 to-white shadow-inner flex items-center justify-center">
+                    <span class="absolute top-3 text-xs font-bold text-slate-400">N</span>
+                    <span class="absolute bottom-3 text-xs font-bold text-slate-400">S</span>
+                    <span class="absolute left-3 text-xs font-bold text-slate-400">W</span>
+                    <span class="absolute right-3 text-xs font-bold text-slate-400">E</span>
+
+                    <!-- Needle -->
+                    <div id="qibla-needle" class="relative w-2 h-40 transition-transform duration-150 ease-out" style="transform: rotate(130deg);">
+                        <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[22px] border-b-amber-500 mx-auto -mt-1"></div>
+                        <div class="w-2 h-16 bg-gradient-to-b from-amber-500 to-emerald-600 mx-auto rounded-b-full"></div>
+                        <div class="w-4 h-4 rounded-full bg-slate-900 border-2 border-white shadow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                    </div>
+                </div>
+
+                <!-- Auto Compass Button & Status -->
+                <div class="space-y-2.5 pt-2">
+                    <button id="btn-live-compass" onclick="enableLiveCompass()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        Find Qibla Automatically
+                    </button>
+                    <p id="qibla-turn-guide" class="text-sm font-bold text-slate-800 max-w-xs mx-auto hidden"></p>
+                    <p id="compass-sensor-status" class="text-xs font-medium text-slate-500 max-w-xs mx-auto">
+                        Hold your phone flat and tap the button to start automatic Qibla tracking.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Prayer Times List -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-slate-900 text-sm">Today's Prayer Times</h3>
+                    <button id="btn-notifications" onclick="enableNotifications()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100 transition">
+                        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                        <span id="notif-label">Enable Alerts</span>
+                    </button>
+                </div>
+                <p id="notif-status" class="text-[11px] text-slate-500">Get notified for prayer times, Friday (Jumu'ah), and a daily Hadith while using Chrome on HTTPS.</p>
+                <div id="prayer-times-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><p class="text-[11px] text-slate-500">Fajr</p><p class="font-bold text-slate-900 text-sm">--:--</p></div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><p class="text-[11px] text-slate-500">Dhuhr</p><p class="font-bold text-slate-900 text-sm">--:--</p></div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><p class="text-[11px] text-slate-500">Asr</p><p class="font-bold text-slate-900 text-sm">--:--</p></div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><p class="text-[11px] text-slate-500">Maghrib</p><p class="font-bold text-slate-900 text-sm">--:--</p></div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><p class="text-[11px] text-slate-500">Isha</p><p class="font-bold text-slate-900 text-sm">--:--</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: AUTHENTIC HADITHS -->
+        <section id="tab-hadiths" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-1">
+                <h2 class="font-bold text-slate-900 text-lg">Authentic Hadiths</h2>
+                <p class="text-xs text-slate-500">Verified narrations from the Prophet Muhammad (ﷺ) recorded in Sahih al-Bukhari and Sahih Muslim.</p>
+            </div>
+            <div id="hadiths-list" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB: ISLAMIC MONTHS -->
+        <section id="tab-months" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <h2 class="font-bold text-slate-900 mb-3">The 12 Islamic (Hijri) Months</h2>
+                <div id="months-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- TAB: HABITS -->
+        <section id="tab-habits" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <h2 class="font-bold text-slate-900">Daily Islamic Habits</h2>
+                <div id="habits-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- TAB: TASBIH -->
+        <section id="tab-tasbih" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 text-center space-y-5">
+                <h2 class="font-bold text-slate-900 text-lg">Digital Tasbih</h2>
+                <div id="tasbih-count" class="text-6xl font-bold text-emerald-700">0</div>
+                <button onclick="incrementTasbih()" class="w-32 h-32 mx-auto rounded-full bg-emerald-600 text-white font-bold text-lg shadow-lg active:scale-95 transition flex items-center justify-center">
+                    TAP
+                </button>
+                <div>
+                    <button onclick="resetTasbih()" class="text-xs font-semibold text-slate-500 hover:text-rose-600">Reset Counter</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg hidden"></div>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 py-2 text-[11px] font-medium">
+            <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 text-emerald-700" data-tab="home">
+                <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+            </button>
+            <button onclick="switchTab('quran')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" data-tab="quran">
+                <i data-lucide="book-open" class="w-5 h-5"></i><span>Quran</span>
+            </button>
+            <button onclick="switchTab('prayers')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" data-tab="prayers">
+                <i data-lucide="compass" class="w-5 h-5"></i><span>Qibla</span>
+            </button>
+            <button onclick="switchTab('hadiths')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" data-tab="hadiths">
+                <i data-lucide="scroll-text" class="w-5 h-5"></i><span>Hadith</span>
+            </button>
+            <button onclick="switchTab('habits')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" data-tab="habits">
+                <i data-lucide="check-circle" class="w-5 h-5"></i><span>Habits</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        let quranMode = 'learn';
+        let showTranslation = false;
+        let activeSurahData = null;
+        let isRecording = false;
+        let recognition = null;
+        let currentQiblaAngle = 130;
+        let compassActive = false;
+        let sensorReceivedData = false;
+        let smoothedHeading = null;
+        let tasbihCount = 0;
+        let hintRevealCount = 0;
+        let matchedWordIndices = new Set();
+        let hintedWordIndices = new Set();
+        let todaysPrayerTimings = null;
+        let notificationsEnabled = false;
+        let sentNotifKeys = {};
+
+        const authenticHadiths = [
+            {
+                category: "Intentions",
+                arabic: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+                text: "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
+                ref: "Sahih al-Bukhari 1"
+            },
+            {
+                category: "Quran",
+                arabic: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+                text: "The best among you (Muslims) are those who learn the Quran and teach it.",
+                ref: "Sahih al-Bukhari 5027"
+            },
+            {
+                category: "Character",
+                arabic: "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
+                text: "None of you will have faith till he wishes for his (Muslim) brother what he likes for himself.",
+                ref: "Sahih al-Bukhari 13"
+            },
+            {
+                category: "Mercy",
+                arabic: "مَنْ لَا يَرْحَمُ لَا يُرْحَمُ",
+                text: "He who does not show mercy to others, will not be shown mercy.",
+                ref: "Sahih al-Bukhari 6013"
+            },
+            {
+                category: "Speech & Hospitality",
+                arabic: "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
+                text: "Whoever believes in Allah and the Last Day should talk what is good or keep quiet.",
+                ref: "Sahih al-Bukhari 6018"
+            },
+            {
+                category: "Cleanliness & Faith",
+                arabic: "الطُّهُورُ شَطْرُ الْإِيمَانِ",
+                text: "Purity is half of faith.",
+                ref: "Sahih Muslim 223"
+            },
+            {
+                category: "Knowledge",
+                arabic: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
+                text: "Whoever follows a path in the pursuit of knowledge, Allah will make a path to Paradise easy for him.",
+                ref: "Sahih Muslim 2699"
+            },
+            {
+                category: "Charity",
+                arabic: "مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ",
+                text: "Charity does not decrease wealth.",
+                ref: "Sahih Muslim 2588"
+            },
+            {
+                category: "Patience",
+                arabic: "لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ",
+                text: "The strong is not the one who overcomes the people by his strength, but the strong is the one who controls himself while in anger.",
+                ref: "Sahih al-Bukhari 6114"
+            },
+            {
+                category: "Ease",
+                arabic: "يَسِّرُوا وَلَا تُعَسِّرُوا، وَبَشِّرُوا وَلَا تُنَفِّرُوا",
+                text: "Facilitate things to people (treat the people in the most agreeable way), and do not make things difficult for them, and give them good tidings, and do not make them run away.",
+                ref: "Sahih al-Bukhari 69"
+            }
+        ];
+
+        const islamicMonths = [
+            { name: "Muharram", desc: "Sacred month • Islamic New Year" },
+            { name: "Safar", desc: "Second month" },
+            { name: "Rabi' al-Awwal", desc: "Birth month of the Prophet ﷺ" },
+            { name: "Rabi' al-Thani", desc: "Fourth month" },
+            { name: "Jumada al-Ula", desc: "Fifth month" },
+            { name: "Jumada al-Thani", desc: "Sixth month" },
+            { name: "Rajab", desc: "Sacred month" },
+            { name: "Sha'ban", desc: "Preparation for Ramadan" },
+            { name: "Ramadan", desc: "Month of Fasting & Quran", highlight: true },
+            { name: "Shawwal", desc: "Eid al-Fitr" },
+            { name: "Dhu al-Qi'dah", desc: "Sacred month" },
+            { name: "Dhu al-Hijjah", desc: "Sacred month • Hajj & Eid al-Adha" }
+        ];
+
+        const defaultHabits = [
+            "Fajr Prayer on time", "Read Quran (1 page)", "Morning & Evening Adhkar",
+            "Dhuhr, Asr, Maghrib, Isha", "Give Charity / Kindness", "Daily Istighfar"
+        ];
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tab);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.classList.toggle('text-emerald-700', active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function calculateQiblaAngle(lat, lon) {
+            const kaabaLat = 21.4225 * Math.PI / 180;
+            const kaabaLon = 39.8262 * Math.PI / 180;
+            const userLat = lat * Math.PI / 180;
+            const userLon = lon * Math.PI / 180;
+            const dLon = kaabaLon - userLon;
+            const y = Math.sin(dLon);
+            const x = Math.cos(userLat) * Math.tan(kaabaLat) - Math.sin(userLat) * Math.cos(dLon);
+            let bearing = Math.atan2(y, x) * 180 / Math.PI;
+            return Math.round((bearing + 360) % 360);
+        }
+
+        function updateCompassDirectionLabel(deg) {
+            const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+            return dirs[Math.round(deg / 45) % 8];
+        }
+
+        function updateNeedleRotation(heading) {
+            const needle = document.getElementById('qibla-needle');
+            if (!needle) return;
+            const relativeAngle = (currentQiblaAngle - heading + 360) % 360;
+            needle.style.transform = `rotate(${relativeAngle}deg)`;
+        }
+
+        async function loadSurah(num) {
+            const area = document.getElementById('quran-display-area');
+            area.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Loading Surah...</p>';
+            try {
+                const [arRes, enRes] = await Promise.all([
+                    fetch(`https://api.alquran.cloud/v1/surah/${num}`),
+                    fetch(`https://api.alquran.cloud/v1/surah/${num}/en.sahih`)
+                ]);
+                const arJson = await arRes.json();
+                const enJson = await enRes.json();
+                activeSurahData = { num: Number(num), arabic: arJson.data.ayahs, english: enJson.data.ayahs };
+                resetRecitationProgress();
+                const audioEl = document.getElementById('sheikh-audio');
+                if (audioEl) { audioEl.pause(); audioEl.classList.add('hidden'); }
+                const sLabel = document.getElementById('sheikh-label');
+                if (sLabel) sLabel.textContent = 'Listen (Sheikh)';
+                renderActiveSurah();
+            } catch (e) {
+                area.innerHTML = '<p class="text-center text-sm text-rose-500 py-8">Could not load Surah. Check your internet connection.</p>';
+            }
+        }
+
+        function getSheikhAudioUrl(surahNum, sheikhKey) {
+            const pad = String(surahNum).padStart(3, '0');
+            if (sheikhKey === 'sudais') return `https://server11.mp3quran.net/sds/${pad}.mp3`;
+            if (sheikhKey === 'dosari') return `https://server11.mp3quran.net/yasser/${pad}.mp3`;
+            return `https://server8.mp3quran.net/afs/${pad}.mp3`;
+        }
+
+        function onSheikhChange() {
+            const audioEl = document.getElementById('sheikh-audio');
+            if (audioEl && !audioEl.classList.contains('hidden')) {
+                const surahNum = activeSurahData ? activeSurahData.num : document.getElementById('surah-select').value;
+                const sheikhKey = document.getElementById('sheikh-select').value;
+                audioEl.src = getSheikhAudioUrl(surahNum, sheikhKey);
+                audioEl.play().catch(() => {});
+            }
+        }
+
+        function playSheikhAudio() {
+            const audioEl = document.getElementById('sheikh-audio');
+            const labelEl = document.getElementById('sheikh-label');
+            const surahNum = activeSurahData ? activeSurahData.num : document.getElementById('surah-select').value;
+            const sheikhKey = document.getElementById('sheikh-select').value;
+            if (!audioEl) return;
+
+            if (!audioEl.classList.contains('hidden') && !audioEl.paused) {
+                audioEl.pause();
+                if (labelEl) labelEl.textContent = 'Listen (Sheikh)';
+                return;
+            }
+
+            audioEl.src = getSheikhAudioUrl(surahNum, sheikhKey);
+            audioEl.classList.remove('hidden');
+            audioEl.play().catch(() => showToast('Tap play on the audio bar to listen.'));
+            if (labelEl) labelEl.textContent = 'Pause';
+            audioEl.onpause = () => { if (labelEl) labelEl.textContent = 'Listen (Sheikh)'; };
+            audioEl.onplay = () => { if (labelEl) labelEl.textContent = 'Pause'; };
+        }
+
+        function setQuranMode(mode) {
+            quranMode = mode;
+            const learnBtn = document.getElementById('mode-learn');
+            const memBtn = document.getElementById('mode-memorize');
+            const readBar = document.getElementById('read-listen-bar');
+            const memBar = document.getElementById('memorize-recite-bar');
+
+            if (mode === 'learn') {
+                learnBtn.className = 'flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm text-emerald-700 whitespace-nowrap';
+                memBtn.className = 'flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 whitespace-nowrap';
+                if (readBar) readBar.classList.remove('hidden');
+                if (memBar) memBar.classList.add('hidden');
+            } else {
+                memBtn.className = 'flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm text-emerald-700 whitespace-nowrap';
+                learnBtn.className = 'flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 whitespace-nowrap';
+                if (readBar) readBar.classList.add('hidden');
+                if (memBar) memBar.classList.remove('hidden');
+                const audioEl = document.getElementById('sheikh-audio');
+                if (audioEl) audioEl.pause();
+            }
+            renderActiveSurah();
+        }
+
+        function toggleTranslation() {
+            showTranslation = !showTranslation;
+            const label = document.getElementById('trans-toggle-label');
+            const btn = document.getElementById('trans-toggle-btn');
+            if (label) label.textContent = showTranslation ? 'Hide Translation' : 'Show Translation';
+            if (btn) {
+                btn.classList.toggle('bg-emerald-50', showTranslation);
+                btn.classList.toggle('text-emerald-700', showTranslation);
+                btn.classList.toggle('border-emerald-200', showTranslation);
+            }
+            renderActiveSurah();
+        }
+
+        function renderActiveSurah() {
+            const area = document.getElementById('quran-display-area');
+            if (!activeSurahData) return;
+
+            const currentSurahNum = String(activeSurahData.num || document.getElementById('surah-select')?.value);
+            const showBismillah = currentSurahNum !== '1' && currentSurahNum !== '9';
+
+            const bismillahHtml = showBismillah ? `
+                <div class="text-center pb-5 mb-4 border-b border-amber-200/80">
+                    <p class="mushaf-bismillah text-3xl sm:text-5xl text-slate-900 font-normal">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+                </div>
+            ` : '';
+
+            let globalWordIdx = 0;
+            const versesHtml = activeSurahData.arabic.map((ayah, i) => {
+                const words = ayah.text.split(/\s+/).filter(Boolean);
+                const wordSpans = words.map((w) => {
+                    const idx = globalWordIdx++;
+                    const isMatched = matchedWordIndices.has(idx);
+                    const isHinted = hintedWordIndices.has(idx);
+                    const isHidden = quranMode === 'memorize' && !isMatched && !isHinted;
+
+                    let colorClass = 'text-slate-900';
+                    if (isMatched) colorClass = 'text-emerald-700 font-bold bg-emerald-100/70 rounded-lg px-1';
+                    else if (isHinted) colorClass = 'text-rose-600 font-bold bg-rose-100/70 rounded-lg px-1';
+                    else if (isHidden) colorClass = 'text-slate-900/20 blur-[6px] select-none';
+
+                    return `<span id="qw-${idx}" class="inline-block transition-all duration-200 mx-0.5 ${colorClass}">${w}</span>`;
+                }).join(' ');
+
+                const transText = activeSurahData.english[i]?.text || '';
+                const transHtml = (quranMode === 'learn' && showTranslation && transText)
+                    ? `<span class="block text-sm text-slate-600 text-left font-sans leading-relaxed mt-1 mb-4 px-2 py-1.5 bg-white/80 rounded-xl border border-amber-100"><b class="text-amber-700 mr-1">${ayah.numberInSurah}.</b>${transText}</span>`
+                    : '';
+
+                return `
+                    <span class="${(quranMode === 'learn' && showTranslation) ? 'block mb-4' : 'inline'} leading-[2.7]">
+                        ${wordSpans}
+                        <span class="text-amber-600 text-2xl sm:text-3xl mx-1">﴿${ayah.numberInSurah.toLocaleString('ar-EG')}﴾</span>
+                        ${transHtml}
+                    </span>
+                `;
+            }).join(' ');
+
+            area.innerHTML = bismillahHtml + `<div class="arabic-text text-3xl sm:text-4xl text-center leading-[2.8]">${versesHtml}</div>`;
+        }
+
+        // Fixed Arabic normalizer: strips BOM (\uFEFF), all tashkeel/harakat, dagger alef,
+        // and converts Uthmani Alef Wasla (ٱ) to standard Alef (ا) so microphone text matches perfectly.
+        function normalizeArabic(str) {
+            return (str || '')
+                .replace(/[\uFEFF\u200B-\u200F\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+                .replace(/[إأآٱ]/g, 'ا')
+                .replace(/[ؤ]/g, 'و')
+                .replace(/[ئى]/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[^\u0621-\u064A\s]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function arabicWordsMatch(spoken, target) {
+            if (!spoken || !target) return false;
+            if (spoken === target) return true;
+            const stripAlef = w => w.replace(/ا/g, '');
+            if (stripAlef(spoken) === stripAlef(target) && stripAlef(target).length >= 2) {
+                return true;
+            }
+            if (Math.abs(spoken.length - target.length) <= 1 && Math.max(spoken.length, target.length) >= 4) {
+                let diff = 0;
+                const minLen = Math.min(spoken.length, target.length);
+                for (let i = 0; i < minLen; i++) {
+                    if (spoken[i] !== target[i]) diff++;
+                }
+                if (diff + Math.abs(spoken.length - target.length) <= 1) return true;
+            }
+            return false;
+        }
+
+        function getSurahWords() {
+            if (!activeSurahData || !activeSurahData.arabic) return [];
+            const fullText = activeSurahData.arabic.map(a => a.text).join(' ');
+            return fullText.split(/\s+/).filter(Boolean);
+        }
+
+        function getMatchedIndices(spokenText, targetWords) {
+            const spokenNorm = normalizeArabic(spokenText).split(' ').filter(Boolean);
+            const matchedIndices = new Set();
+            let targetCursor = 0;
+
+            for (let s = 0; s < spokenNorm.length && targetCursor < targetWords.length; s++) {
+                const spokenWord = spokenNorm[s];
+                const expectedNorm = normalizeArabic(targetWords[targetCursor]);
+
+                if (arabicWordsMatch(spokenWord, expectedNorm)) {
+                    matchedIndices.add(targetCursor);
+                    targetCursor++;
+                } else {
+                    let foundAhead = -1;
+                    for (let look = 1; look <= 5 && targetCursor + look < targetWords.length; look++) {
+                        if (arabicWordsMatch(spokenWord, normalizeArabic(targetWords[targetCursor + look]))) {
+                            foundAhead = targetCursor + look;
+                            break;
+                        }
+                    }
+                    if (foundAhead !== -1) {
+                        matchedIndices.add(foundAhead);
+                        targetCursor = foundAhead + 1;
+                    }
+                }
+            }
+            return { matchedIndices, targetCursor, spokenCount: spokenNorm.length };
+        }
+
+        function updateLiveRecitationFeedback(spokenText) {
+            const targetWords = getSurahWords();
+            if (!targetWords.length) return;
+
+            const { matchedIndices } = getMatchedIndices(spokenText, targetWords);
+            let newlyMatched = false;
+            matchedIndices.forEach(idx => {
+                if (!matchedWordIndices.has(idx)) {
+                    matchedWordIndices.add(idx);
+                    hintedWordIndices.delete(idx);
+                    newlyMatched = true;
+                }
+            });
+
+            if (newlyMatched) {
+                renderActiveSurah();
+            }
+
+            const box = document.getElementById('recitation-feedback');
+            if (box) {
+                box.classList.remove('hidden');
+                box.innerHTML = `<p class="font-semibold text-emerald-800">MashaAllah! ${matchedWordIndices.size} of ${targetWords.length} words matched so far • ${hintedWordIndices.size} hint(s) used. Take your time!</p>`;
+            }
+        }
+
+        function revealNextHintWord() {
+            const targetWords = getSurahWords();
+            if (!targetWords.length) return;
+            for (let i = 0; i < targetWords.length; i++) {
+                if (!matchedWordIndices.has(i) && !hintedWordIndices.has(i)) {
+                    hintedWordIndices.add(i);
+                    renderActiveSurah();
+                    const el = document.getElementById(`qw-${i}`);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    showToast(`Hint: ${targetWords[i]}`);
+                    return;
+                }
+            }
+            showToast('You have completed all words in this Surah!');
+        }
+
+        function toggleSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const statusEl = document.getElementById('mic-status');
+            if (!SpeechRecognition) {
+                showToast("Voice recognition not supported here. You can type your verse.");
+                statusEl.textContent = "Browser does not support voice recording. Try Chrome on HTTPS.";
+                return;
+            }
+            if (isRecording && recognition) {
+                try { recognition.stop(); } catch (e) {}
+                return;
+            }
+            try {
+                recognition = new SpeechRecognition();
+                recognition.lang = document.getElementById('speech-lang').value;
+                recognition.interimResults = true;
+                recognition.continuous = true;
+
+                recognition.onstart = () => {
+                    isRecording = true;
+                    document.getElementById('mic-ring').classList.remove('hidden');
+                    document.getElementById('mic-label').textContent = "Stop";
+                    statusEl.textContent = "Listening... speak normally now.";
+                    statusEl.className = "text-[11px] font-semibold text-emerald-700";
+                };
+
+                recognition.onresult = (event) => {
+                    let finalTranscript = '';
+                    let interimTranscript = '';
+                    for (let i = 0; i < event.results.length; i++) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript + ' ';
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
+                        }
+                    }
+                    document.getElementById('recitation-input').value = (finalTranscript + interimTranscript).trim();
+                    updateLiveRecitationFeedback(document.getElementById('recitation-input').value);
+                };
+
+                recognition.onerror = (e) => {
+                    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+                        statusEl.textContent = "Microphone blocked. Allow mic permission in Chrome settings.";
+                    } else if (e.error === 'no-speech') {
+                        statusEl.textContent = "No speech heard. Try speaking closer to the mic.";
+                    } else {
+                        statusEl.textContent = "Voice error: " + e.error;
+                    }
+                    statusEl.className = "text-[11px] font-medium text-rose-600";
+                };
+
+                recognition.onend = () => {
+                    isRecording = false;
+                    document.getElementById('mic-ring').classList.add('hidden');
+                    document.getElementById('mic-label').textContent = "Recite";
+                    if (statusEl.textContent.startsWith("Listening")) {
+                        statusEl.textContent = "Stopped. Tap Check Words to review.";
+                        statusEl.className = "text-[11px] text-slate-500";
+                    }
+                };
+
+                recognition.start();
+            } catch (err) {
+                isRecording = false;
+                showToast("Could not start microphone. Try typing your verse.");
+            }
+        }
+
+        function checkRecitation() {
+            const input = document.getElementById('recitation-input').value.trim();
+            const box = document.getElementById('recitation-feedback');
+            if (!input && hintRevealCount === 0) {
+                showToast("Please recite or type something first.");
+                return;
+            }
+            updateLiveRecitationFeedback(input);
+            box.classList.remove('hidden');
+            const targetWords = getSurahWords();
+            const { matchedIndices, spokenCount } = getMatchedIndices(input, targetWords);
+            const correct = matchedIndices.size;
+            box.innerHTML = `<p class="font-semibold text-emerald-700">${correct} of ${Math.max(spokenCount, correct)} word(s) matched accurately.</p><p class="text-xs text-slate-500 mt-1">Green words are correct; red words were revealed via Hint.</p>`;
+        }
+
+        function enableNotifications() {
+            const statusEl = document.getElementById('notif-status');
+            const labelEl = document.getElementById('notif-label');
+            if (!('Notification' in window)) {
+                statusEl.textContent = 'Notifications are not supported in this browser.';
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    notificationsEnabled = true;
+                    labelEl.textContent = 'Alerts On';
+                    statusEl.textContent = 'Alerts enabled for Prayer Times, Friday (Jumu\'ah), and Daily Hadith while this app is open in Chrome.';
+                    statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+                    const todayHadith = authenticHadiths[new Date().getDate() % authenticHadiths.length];
+                    new Notification('NurAlQuran Alerts Enabled', {
+                        body: `Hadith of the Day: "${todayHadith.text}" (${todayHadith.ref})`
+                    });
+                } else {
+                    statusEl.textContent = 'Notification permission was denied. Enable it in Chrome site settings.';
+                    statusEl.className = 'text-[11px] font-medium text-amber-600';
+                }
+            });
+        }
+
+        function checkPrayerAndFridayAlerts() {
+            if (!notificationsEnabled || Notification.permission !== 'granted' || !todaysPrayerTimings) return;
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const currentHM = `${hh}:${mm}`;
+            const dateKey = now.toISOString().slice(0, 10);
+
+            ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(p => {
+                const timeStr = (todaysPrayerTimings[p] || '').slice(0, 5);
+                const key = `${dateKey}-${p}`;
+                if (timeStr === currentHM && !sentNotifKeys[key]) {
+                    sentNotifKeys[key] = true;
+                    new Notification(`Time for ${p} Prayer`, {
+                        body: `It is now ${timeStr}. Remember Allah and pray on time.`
+                    });
+                }
+            });
+
+            const friKey = `${dateKey}-jumuah`;
+            if (now.getDay() === 5 && currentHM === '11:30' && !sentNotifKeys[friKey]) {
+                sentNotifKeys[friKey] = true;
+                new Notification("Jumu'ah Mubarak!", {
+                    body: "It's Friday — remember to read Surah Al-Kahf and prepare for Jumu'ah prayer."
+                });
+            }
+        }
+
+        function handleDeviceOrientation(event) {
+            let rawHeading = null;
+            if (event.webkitCompassHeading !== undefined && event.webkitCompassHeading !== null) {
+                rawHeading = event.webkitCompassHeading;
+            } else if (event.alpha !== null && event.alpha !== undefined) {
+                rawHeading = (360 - event.alpha) % 360;
+            }
+            if (rawHeading === null || isNaN(rawHeading)) return;
+
+            sensorReceivedData = true;
+
+            if (smoothedHeading === null) {
+                smoothedHeading = rawHeading;
+            } else {
+                let delta = ((rawHeading - smoothedHeading + 540) % 360) - 180;
+                smoothedHeading = (smoothedHeading + delta * 0.2 + 360) % 360;
+            }
+
+            updateNeedleRotation(smoothedHeading);
+
+            const diff = ((currentQiblaAngle - smoothedHeading + 540) % 360) - 180;
+            const absDiff = Math.abs(Math.round(diff));
+            const turnGuide = document.getElementById('qibla-turn-guide');
+            const statusEl = document.getElementById('compass-sensor-status');
+            const dial = document.getElementById('qibla-needle').parentElement;
+
+            if (turnGuide) turnGuide.classList.remove('hidden');
+
+            if (absDiff <= 10) {
+                if (turnGuide) {
+                    turnGuide.textContent = "🕋 You are facing the Qibla!";
+                    turnGuide.className = "text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-4 max-w-xs mx-auto";
+                }
+                if (dial) dial.classList.add('border-emerald-500', 'ring-4', 'ring-emerald-100');
+                statusEl.textContent = `Aligned with the Kaaba (${currentQiblaAngle}° ${updateCompassDirectionLabel(currentQiblaAngle)})`;
+                statusEl.className = 'text-xs font-semibold text-emerald-700 max-w-xs mx-auto';
+            } else {
+                if (dial) dial.classList.remove('border-emerald-500', 'ring-4', 'ring-emerald-100');
+                const dirText = diff > 0 ? `Turn right ➡️ about ${absDiff}°` : `Turn left ⬅️ about ${absDiff}°`;
+                if (turnGuide) {
+                    turnGuide.textContent = dirText;
+                    turnGuide.className = "text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl py-2 px-4 max-w-xs mx-auto";
+                }
+                statusEl.textContent = `Keep phone flat • Kaaba is at ${currentQiblaAngle}° ${updateCompassDirectionLabel(currentQiblaAngle)}`;
+                statusEl.className = 'text-xs font-medium text-slate-500 max-w-xs mx-auto';
+            }
+        }
+
+        function enableLiveCompass() {
+            const btn = document.getElementById('btn-live-compass');
+            const statusEl = document.getElementById('compass-sensor-status');
+
+            if (compassActive) {
+                window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+                window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+                compassActive = false;
+                btn.innerHTML = '<i data-lucide="compass" class="w-4 h-4"></i> Find Qibla Automatically';
+                lucide.createIcons();
+                statusEl.textContent = 'Compass paused. Tap again to resume automatic tracking.';
+                statusEl.className = 'text-xs font-medium text-slate-500 max-w-xs mx-auto';
+                return;
+            }
+
+            if (navigator.geolocation) {
+                statusEl.textContent = 'Getting your GPS location...';
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        currentQiblaAngle = calculateQiblaAngle(pos.coords.latitude, pos.coords.longitude);
+                        const dir = updateCompassDirectionLabel(currentQiblaAngle);
+                        document.getElementById('qibla-deg-badge').textContent = `${currentQiblaAngle}° ${dir}`;
+                        document.getElementById('qibla-needle').style.transform = `rotate(${currentQiblaAngle}deg)`;
+                    },
+                    () => {}
+                );
+            }
+
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(state => {
+                    if (state === 'granted') startCompass();
+                    else showToast("Compass permission denied in browser settings.");
+                }).catch(() => showToast("Could not request compass permission."));
+            } else if ('DeviceOrientationEvent' in window) {
+                startCompass();
+            } else {
+                statusEl.textContent = 'No magnetic compass sensor found on this device.';
+                statusEl.className = 'text-xs font-medium text-amber-600 max-w-xs mx-auto';
+            }
+        }
+
+        function startCompass() {
+            compassActive = true;
+            sensorReceivedData = false;
+            window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+            window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+            document.getElementById('btn-live-compass').innerHTML = '<i data-lucide="compass" class="w-4 h-4 animate-spin"></i> Live Qibla Active';
+            lucide.createIcons();
+            const statusEl = document.getElementById('compass-sensor-status');
+            statusEl.textContent = 'Locking onto magnetic north... slowly turn your phone.';
+            statusEl.className = 'text-xs font-medium text-slate-600 max-w-xs mx-auto';
+
+            setTimeout(() => {
+                if (compassActive && !sensorReceivedData) {
+                    statusEl.textContent = 'Compass sensor is blocked by this preview/host. Open the published HTTPS link in Chrome on your phone for automatic rotation.';
+                    statusEl.className = 'text-xs font-medium text-amber-600 max-w-xs mx-auto';
+                }
+            }, 2500);
+        }
+
+        function incrementTasbih() {
+            tasbihCount++;
+            document.getElementById('tasbih-count').textContent = tasbihCount;
+        }
+        function resetTasbih() {
+            tasbihCount = 0;
+            document.getElementById('tasbih-count').textContent = 0;
+        }
+
+        function init() {
+            lucide.createIcons();
+            loadSurah(1);
+
+            const todayHadith = authenticHadiths[new Date().getDate() % authenticHadiths.length];
+            document.getElementById('home-hadith-text').innerHTML = `<span class="block arabic-text text-xl text-slate-900 mb-2">${todayHadith.arabic}</span><span>"${todayHadith.text}"</span>`;
+            document.getElementById('home-hadith-ref').textContent = `— ${todayHadith.ref}`;
+
+            document.getElementById('hadiths-list').innerHTML = authenticHadiths.map(h => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-2">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">${h.category}</span>
+                    <p class="arabic-text text-2xl text-slate-900 leading-loose pt-1">${h.arabic}</p>
+                    <p class="text-sm text-slate-700 leading-relaxed font-medium">"${h.text}"</p>
+                    <p class="text-xs text-slate-500 font-semibold">— ${h.ref}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('months-grid').innerHTML = islamicMonths.map((m, idx) => `
+                <div class="p-3 rounded-xl border ${m.highlight ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-100'}">
+                    <p class="font-bold text-sm text-slate-900">${idx + 1}. ${m.name}</p>
+                    <p class="text-xs text-slate-500">${m.desc}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('habits-list').innerHTML = defaultHabits.map(h => `
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 accent-emerald-600">
+                    <span class="text-sm font-medium text-slate-800">${h}</span>
+                </label>
+            `).join('');
+
+            fetch('https://api.aladhan.com/v1/timingsByCity?city=Bebra&country=Germany&method=2')
+                .then(r => r.json())
+                .then(d => {
+                    const t = d.data.timings;
+                    todaysPrayerTimings = t;
+                    document.getElementById('hijri-badge').textContent = `${d.data.date.hijri.day} ${d.data.date.hijri.month.en}`;
+                    document.getElementById('prayer-times-list').innerHTML = ['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(p => `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500">${p}</p>
+                            <p class="font-bold text-slate-900 text-sm">${t[p]}</p>
+                        </div>
+                    `).join('');
+                }).catch(() => {
+                    document.getElementById('hijri-badge').textContent = 'Islamic Companion';
+                });
+
+            setInterval(checkPrayerAndFridayAlerts, 30000);
+        }
+        init();
+    </script>
+</body>
+</html>
