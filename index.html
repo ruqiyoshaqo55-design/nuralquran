@@ -143,14 +143,7 @@
         <section id="tab-quran" class="hidden space-y-4">
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <select id="surah-select" onchange="loadSurah(this.value)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="1">1. Al-Fatihah (The Opening)</option>
-                    <option value="112">112. Al-Ikhlas (The Sincerity)</option>
-                    <option value="113">113. Al-Falaq (The Daybreak)</option>
-                    <option value="114">114. An-Nas (Mankind)</option>
-                    <option value="36">36. Ya-Sin</option>
-                    <option value="67">67. Al-Mulk</option>
-                    <option value="18">18. Al-Kahf</option>
-                    <option value="55">55. Ar-Rahman</option>
+                    <option value="1">1. Al-Fatihah</option>
                 </select>
                 <div class="flex bg-slate-100 p-1 rounded-xl shrink-0">
                     <button id="mode-learn" onclick="setQuranMode('learn')" class="flex-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm text-emerald-700 whitespace-nowrap">Read &amp; Listen</button>
@@ -177,6 +170,13 @@
                         <span id="trans-toggle-label">Show Translation</span>
                     </button>
                 </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p id="mushaf-status" class="text-[11px] text-slate-500">Full Mushaf (114 Surahs) • Continuous recitation plays the next Surah automatically.</p>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                        <input id="auto-next-toggle" type="checkbox" checked onchange="onAutoNextToggle()" class="w-3.5 h-3.5 accent-emerald-600 rounded">
+                        <span>Auto-play next Surah</span>
+                    </label>
+                </div>
                 <audio id="sheikh-audio" class="w-full hidden mt-1" controls></audio>
             </div>
 
@@ -199,7 +199,6 @@
                     </div>
                 </div>
 
-                <!-- Hidden/compact live transcript for debugging mic only -->
                 <input id="recitation-input" type="hidden" value="">
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -222,6 +221,17 @@
             <!-- Big Full-Width Mushaf Display -->
             <div id="quran-display-area" class="bg-amber-50/20 rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-amber-200/70 space-y-6">
                 <p class="text-center text-sm text-slate-400 py-8">Loading Surah...</p>
+            </div>
+
+            <!-- Surah Prev / Next Navigation -->
+            <div class="flex items-center justify-between gap-3">
+                <button onclick="changeSurahStep(-1)" id="prev-surah-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                    &larr; Previous Surah
+                </button>
+                <span id="surah-counter" class="text-xs font-semibold text-slate-500">Surah 1 / 114</span>
+                <button onclick="changeSurahStep(1)" id="next-surah-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                    Next Surah &rarr;
+                </button>
             </div>
         </section>
 
@@ -351,6 +361,9 @@
         let quranMode = 'learn';
         let showTranslation = false;
         let activeSurahData = null;
+        let surahMetaList = [];
+        let autoContinueRecitation = false;
+        let autoPlayNextSurah = true;
         let isRecording = false;
         let recognition = null;
         let currentQiblaAngle = 130;
@@ -448,6 +461,19 @@
             "Dhuhr, Asr, Maghrib, Isha", "Give Charity / Kindness", "Daily Istighfar"
         ];
 
+        // Safe JSON fetch helper with timeout so a slow/blocked mirror fails fast
+        async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return await res.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
@@ -491,25 +517,112 @@
             needle.style.transform = `rotate(${relativeAngle}deg)`;
         }
 
+        async function loadAllSurahList() {
+            const select = document.getElementById('surah-select');
+            if (!select) return;
+            try {
+                const json = await fetchJsonWithTimeout('https://api.alquran.cloud/v1/surah');
+                if (Array.isArray(json.data) && json.data.length === 114) {
+                    surahMetaList = json.data;
+                    select.innerHTML = json.data.map(s =>
+                        `<option value="${s.number}">${s.number}. ${s.englishName} (${s.name})</option>`
+                    ).join('');
+                }
+            } catch (e) {
+                // Keep fallback option if offline
+            }
+        }
+
+        function changeSurahStep(delta) {
+            const current = activeSurahData ? activeSurahData.num : Number(document.getElementById('surah-select')?.value || 1);
+            const next = Math.min(114, Math.max(1, current + delta));
+            if (next === current) return;
+            const select = document.getElementById('surah-select');
+            if (select) select.value = String(next);
+            loadSurah(next);
+        }
+
+        // Fetch Arabic & English Sahih International verses with fallback API mirror
+        async function fetchSurahWithFallback(surahNum) {
+            try {
+                const [arJson, enJson] = await Promise.all([
+                    fetchJsonWithTimeout(`https://api.alquran.cloud/v1/surah/${surahNum}`),
+                    fetchJsonWithTimeout(`https://api.alquran.cloud/v1/surah/${surahNum}/en.sahih`)
+                ]);
+                return {
+                    name: arJson.data.englishName,
+                    arabicName: arJson.data.name,
+                    arabic: arJson.data.ayahs,
+                    english: enJson.data.ayahs
+                };
+            } catch (primaryErr) {
+                const [arFallback, enFallback] = await Promise.all([
+                    fetchJsonWithTimeout(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/ara-quranuthmani/${surahNum}.json`),
+                    fetchJsonWithTimeout(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/eng-sahih/${surahNum}.json`)
+                ]);
+                const meta = surahMetaList.find(s => s.number === surahNum) || {};
+                const arVerses = Array.isArray(arFallback.chapter) ? arFallback.chapter : [];
+                const enVerses = Array.isArray(enFallback.chapter) ? enFallback.chapter : [];
+                return {
+                    name: meta.englishName || `Surah ${surahNum}`,
+                    arabicName: meta.name || '',
+                    arabic: arVerses.map(v => ({ numberInSurah: v.verse, text: v.text })),
+                    english: enVerses.map(v => ({ numberInSurah: v.verse, text: v.text }))
+                };
+            }
+        }
+
         async function loadSurah(num) {
+            const surahNum = Number(num);
             const area = document.getElementById('quran-display-area');
+            const counter = document.getElementById('surah-counter');
+            if (counter) counter.textContent = `Surah ${surahNum} / 114`;
             area.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Loading Surah...</p>';
             try {
-                const [arRes, enRes] = await Promise.all([
-                    fetch(`https://api.alquran.cloud/v1/surah/${num}`),
-                    fetch(`https://api.alquran.cloud/v1/surah/${num}/en.sahih`)
-                ]);
-                const arJson = await arRes.json();
-                const enJson = await enRes.json();
-                activeSurahData = { num: Number(num), arabic: arJson.data.ayahs, english: enJson.data.ayahs };
+                const loaded = await fetchSurahWithFallback(surahNum);
+                activeSurahData = {
+                    num: surahNum,
+                    name: loaded.name,
+                    arabicName: loaded.arabicName,
+                    arabic: loaded.arabic,
+                    english: loaded.english
+                };
                 resetRecitationProgress();
                 const audioEl = document.getElementById('sheikh-audio');
-                if (audioEl) { audioEl.pause(); audioEl.classList.add('hidden'); }
                 const sLabel = document.getElementById('sheikh-label');
-                if (sLabel) sLabel.textContent = 'Listen (Sheikh)';
+                const shouldAutoPlay = autoContinueRecitation && autoPlayNextSurah;
+                autoContinueRecitation = false;
+
+                if (audioEl) {
+                    audioEl.pause();
+                    audioEl.src = getSheikhAudioUrl(surahNum, document.getElementById('sheikh-select').value);
+                    audioEl.onended = () => {
+                        if (autoPlayNextSurah && surahNum < 114) {
+                            autoContinueRecitation = true;
+                            const nextNum = surahNum + 1;
+                            const select = document.getElementById('surah-select');
+                            if (select) select.value = String(nextNum);
+                            loadSurah(nextNum);
+                        } else if (sLabel) {
+                            sLabel.textContent = 'Listen (Sheikh)';
+                        }
+                    };
+                    if (shouldAutoPlay && quranMode === 'learn') {
+                        audioEl.classList.remove('hidden');
+                        audioEl.play().catch(() => {});
+                        if (sLabel) sLabel.textContent = 'Pause';
+                    } else if (sLabel) {
+                        sLabel.textContent = 'Listen (Sheikh)';
+                    }
+                }
                 renderActiveSurah();
             } catch (e) {
-                area.innerHTML = '<p class="text-center text-sm text-rose-500 py-8">Could not load Surah. Check your internet connection.</p>';
+                area.innerHTML = `
+                    <div class="text-center py-8 space-y-3">
+                        <p class="text-sm text-rose-500 font-medium">Could not load Surah from either source. Check your connection or ad blocker.</p>
+                        <button onclick="loadSurah(${surahNum})" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Retry Surah</button>
+                    </div>
+                `;
             }
         }
 
@@ -530,6 +643,17 @@
             }
         }
 
+        function onAutoNextToggle() {
+            const toggle = document.getElementById('auto-next-toggle');
+            autoPlayNextSurah = Boolean(toggle && toggle.checked);
+            const statusEl = document.getElementById('mushaf-status');
+            if (statusEl) {
+                statusEl.textContent = autoPlayNextSurah
+                    ? 'Full Mushaf (114 Surahs) • Continuous recitation plays the next Surah automatically.'
+                    : 'Full Mushaf (114 Surahs) • Auto-play next Surah is off.';
+            }
+        }
+
         function playSheikhAudio() {
             const audioEl = document.getElementById('sheikh-audio');
             const labelEl = document.getElementById('sheikh-label');
@@ -539,6 +663,7 @@
 
             if (!audioEl.classList.contains('hidden') && !audioEl.paused) {
                 audioEl.pause();
+                autoContinueRecitation = false;
                 if (labelEl) labelEl.textContent = 'Listen (Sheikh)';
                 return;
             }
@@ -569,6 +694,7 @@
                 if (readBar) readBar.classList.add('hidden');
                 if (memBar) memBar.classList.remove('hidden');
                 const audioEl = document.getElementById('sheikh-audio');
+                autoContinueRecitation = false;
                 if (audioEl) audioEl.pause();
             }
             renderActiveSurah();
@@ -594,8 +720,15 @@
             const currentSurahNum = String(activeSurahData.num || document.getElementById('surah-select')?.value);
             const showBismillah = currentSurahNum !== '1' && currentSurahNum !== '9';
 
+            const surahHeaderHtml = `
+                <div class="text-center pb-3 mb-2 border-b border-amber-200/70">
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Surah ${currentSurahNum} of 114</p>
+                    <p class="text-base font-bold text-slate-900">${activeSurahData.name || ''} <span class="arabic-text text-xl font-normal mx-1">${activeSurahData.arabicName || ''}</span></p>
+                </div>
+            `;
+
             const bismillahHtml = showBismillah ? `
-                <div class="text-center pb-5 mb-4 border-b border-amber-200/80">
+                <div class="text-center pb-4 mb-4 border-b border-amber-200/80">
                     <p class="mushaf-bismillah text-3xl sm:text-5xl text-slate-900 font-normal">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
                 </div>
             ` : '';
@@ -631,11 +764,9 @@
                 `;
             }).join(' ');
 
-            area.innerHTML = bismillahHtml + `<div class="arabic-text text-3xl sm:text-4xl text-center leading-[2.8]">${versesHtml}</div>`;
+            area.innerHTML = surahHeaderHtml + bismillahHtml + `<div class="arabic-text text-3xl sm:text-4xl text-center leading-[2.8]">${versesHtml}</div>`;
         }
 
-        // Fixed Arabic normalizer: strips BOM (\uFEFF), all tashkeel/harakat, dagger alef,
-        // and converts Uthmani Alef Wasla (ٱ) to standard Alef (ا) so microphone text matches perfectly.
         function normalizeArabic(str) {
             return (str || '')
                 .replace(/[\uFEFF\u200B-\u200F\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -742,11 +873,30 @@
             showToast('You have completed all words in this Surah!');
         }
 
+        function resetRecitationProgress() {
+            matchedWordIndices = new Set();
+            hintedWordIndices = new Set();
+            hintRevealCount = 0;
+            const input = document.getElementById('recitation-input');
+            if (input) input.value = '';
+            const box = document.getElementById('recitation-feedback');
+            if (box) box.classList.add('hidden');
+            renderActiveSurah();
+        }
+
+        function testRandomSurah() {
+            const pick = Math.floor(Math.random() * 114) + 1;
+            const select = document.getElementById('surah-select');
+            if (select) select.value = String(pick);
+            setQuranMode('memorize');
+            loadSurah(pick);
+        }
+
         function toggleSpeechRecognition() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             const statusEl = document.getElementById('mic-status');
             if (!SpeechRecognition) {
-                showToast("Voice recognition not supported here. You can type your verse.");
+                showToast("Voice recognition not supported here.");
                 statusEl.textContent = "Browser does not support voice recording. Try Chrome on HTTPS.";
                 return;
             }
@@ -783,13 +933,7 @@
                 };
 
                 recognition.onerror = (e) => {
-                    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-                        statusEl.textContent = "Microphone blocked. Allow mic permission in Chrome settings.";
-                    } else if (e.error === 'no-speech') {
-                        statusEl.textContent = "No speech heard. Try speaking closer to the mic.";
-                    } else {
-                        statusEl.textContent = "Voice error: " + e.error;
-                    }
+                    statusEl.textContent = "Voice error: " + e.error;
                     statusEl.className = "text-[11px] font-medium text-rose-600";
                 };
 
@@ -797,32 +941,13 @@
                     isRecording = false;
                     document.getElementById('mic-ring').classList.add('hidden');
                     document.getElementById('mic-label').textContent = "Recite";
-                    if (statusEl.textContent.startsWith("Listening")) {
-                        statusEl.textContent = "Stopped. Tap Check Words to review.";
-                        statusEl.className = "text-[11px] text-slate-500";
-                    }
                 };
 
                 recognition.start();
             } catch (err) {
                 isRecording = false;
-                showToast("Could not start microphone. Try typing your verse.");
+                showToast("Could not start microphone.");
             }
-        }
-
-        function checkRecitation() {
-            const input = document.getElementById('recitation-input').value.trim();
-            const box = document.getElementById('recitation-feedback');
-            if (!input && hintRevealCount === 0) {
-                showToast("Please recite or type something first.");
-                return;
-            }
-            updateLiveRecitationFeedback(input);
-            box.classList.remove('hidden');
-            const targetWords = getSurahWords();
-            const { matchedIndices, spokenCount } = getMatchedIndices(input, targetWords);
-            const correct = matchedIndices.size;
-            box.innerHTML = `<p class="font-semibold text-emerald-700">${correct} of ${Math.max(spokenCount, correct)} word(s) matched accurately.</p><p class="text-xs text-slate-500 mt-1">Green words are correct; red words were revealed via Hint.</p>`;
         }
 
         function enableNotifications() {
@@ -836,14 +961,10 @@
                 if (permission === 'granted') {
                     notificationsEnabled = true;
                     labelEl.textContent = 'Alerts On';
-                    statusEl.textContent = 'Alerts enabled for Prayer Times, Friday (Jumu\'ah), and Daily Hadith while this app is open in Chrome.';
+                    statusEl.textContent = 'Alerts enabled for Prayer Times, Friday (Jumu\'ah), and Daily Hadith while open in Chrome.';
                     statusEl.className = 'text-[11px] font-semibold text-emerald-700';
-                    const todayHadith = authenticHadiths[new Date().getDate() % authenticHadiths.length];
-                    new Notification('NurAlQuran Alerts Enabled', {
-                        body: `Hadith of the Day: "${todayHadith.text}" (${todayHadith.ref})`
-                    });
                 } else {
-                    statusEl.textContent = 'Notification permission was denied. Enable it in Chrome site settings.';
+                    statusEl.textContent = 'Notification permission was denied.';
                     statusEl.className = 'text-[11px] font-medium text-amber-600';
                 }
             });
@@ -867,14 +988,6 @@
                     });
                 }
             });
-
-            const friKey = `${dateKey}-jumuah`;
-            if (now.getDay() === 5 && currentHM === '11:30' && !sentNotifKeys[friKey]) {
-                sentNotifKeys[friKey] = true;
-                new Notification("Jumu'ah Mubarak!", {
-                    body: "It's Friday — remember to read Surah Al-Kahf and prepare for Jumu'ah prayer."
-                });
-            }
         }
 
         function handleDeviceOrientation(event) {
@@ -887,42 +1000,13 @@
             if (rawHeading === null || isNaN(rawHeading)) return;
 
             sensorReceivedData = true;
-
             if (smoothedHeading === null) {
                 smoothedHeading = rawHeading;
             } else {
                 let delta = ((rawHeading - smoothedHeading + 540) % 360) - 180;
                 smoothedHeading = (smoothedHeading + delta * 0.2 + 360) % 360;
             }
-
             updateNeedleRotation(smoothedHeading);
-
-            const diff = ((currentQiblaAngle - smoothedHeading + 540) % 360) - 180;
-            const absDiff = Math.abs(Math.round(diff));
-            const turnGuide = document.getElementById('qibla-turn-guide');
-            const statusEl = document.getElementById('compass-sensor-status');
-            const dial = document.getElementById('qibla-needle').parentElement;
-
-            if (turnGuide) turnGuide.classList.remove('hidden');
-
-            if (absDiff <= 10) {
-                if (turnGuide) {
-                    turnGuide.textContent = "🕋 You are facing the Qibla!";
-                    turnGuide.className = "text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-4 max-w-xs mx-auto";
-                }
-                if (dial) dial.classList.add('border-emerald-500', 'ring-4', 'ring-emerald-100');
-                statusEl.textContent = `Aligned with the Kaaba (${currentQiblaAngle}° ${updateCompassDirectionLabel(currentQiblaAngle)})`;
-                statusEl.className = 'text-xs font-semibold text-emerald-700 max-w-xs mx-auto';
-            } else {
-                if (dial) dial.classList.remove('border-emerald-500', 'ring-4', 'ring-emerald-100');
-                const dirText = diff > 0 ? `Turn right ➡️ about ${absDiff}°` : `Turn left ⬅️ about ${absDiff}°`;
-                if (turnGuide) {
-                    turnGuide.textContent = dirText;
-                    turnGuide.className = "text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl py-2 px-4 max-w-xs mx-auto";
-                }
-                statusEl.textContent = `Keep phone flat • Kaaba is at ${currentQiblaAngle}° ${updateCompassDirectionLabel(currentQiblaAngle)}`;
-                statusEl.className = 'text-xs font-medium text-slate-500 max-w-xs mx-auto';
-            }
         }
 
         function enableLiveCompass() {
@@ -935,34 +1019,25 @@
                 compassActive = false;
                 btn.innerHTML = '<i data-lucide="compass" class="w-4 h-4"></i> Find Qibla Automatically';
                 lucide.createIcons();
-                statusEl.textContent = 'Compass paused. Tap again to resume automatic tracking.';
-                statusEl.className = 'text-xs font-medium text-slate-500 max-w-xs mx-auto';
+                statusEl.textContent = 'Compass paused.';
                 return;
             }
 
             if (navigator.geolocation) {
-                statusEl.textContent = 'Getting your GPS location...';
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        currentQiblaAngle = calculateQiblaAngle(pos.coords.latitude, pos.coords.longitude);
-                        const dir = updateCompassDirectionLabel(currentQiblaAngle);
-                        document.getElementById('qibla-deg-badge').textContent = `${currentQiblaAngle}° ${dir}`;
-                        document.getElementById('qibla-needle').style.transform = `rotate(${currentQiblaAngle}deg)`;
-                    },
-                    () => {}
-                );
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    currentQiblaAngle = calculateQiblaAngle(pos.coords.latitude, pos.coords.longitude);
+                    const dir = updateCompassDirectionLabel(currentQiblaAngle);
+                    document.getElementById('qibla-deg-badge').textContent = `${currentQiblaAngle}° ${dir}`;
+                    document.getElementById('qibla-needle').style.transform = `rotate(${currentQiblaAngle}deg)`;
+                }, () => {});
             }
 
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
                 DeviceOrientationEvent.requestPermission().then(state => {
                     if (state === 'granted') startCompass();
-                    else showToast("Compass permission denied in browser settings.");
-                }).catch(() => showToast("Could not request compass permission."));
+                });
             } else if ('DeviceOrientationEvent' in window) {
                 startCompass();
-            } else {
-                statusEl.textContent = 'No magnetic compass sensor found on this device.';
-                statusEl.className = 'text-xs font-medium text-amber-600 max-w-xs mx-auto';
             }
         }
 
@@ -973,16 +1048,6 @@
             window.addEventListener('deviceorientation', handleDeviceOrientation, true);
             document.getElementById('btn-live-compass').innerHTML = '<i data-lucide="compass" class="w-4 h-4 animate-spin"></i> Live Qibla Active';
             lucide.createIcons();
-            const statusEl = document.getElementById('compass-sensor-status');
-            statusEl.textContent = 'Locking onto magnetic north... slowly turn your phone.';
-            statusEl.className = 'text-xs font-medium text-slate-600 max-w-xs mx-auto';
-
-            setTimeout(() => {
-                if (compassActive && !sensorReceivedData) {
-                    statusEl.textContent = 'Compass sensor is blocked by this preview/host. Open the published HTTPS link in Chrome on your phone for automatic rotation.';
-                    statusEl.className = 'text-xs font-medium text-amber-600 max-w-xs mx-auto';
-                }
-            }, 2500);
         }
 
         function incrementTasbih() {
@@ -996,6 +1061,7 @@
 
         function init() {
             lucide.createIcons();
+            loadAllSurahList();
             loadSurah(1);
 
             const todayHadith = authenticHadiths[new Date().getDate() % authenticHadiths.length];
@@ -1025,8 +1091,7 @@
                 </label>
             `).join('');
 
-            fetch('https://api.aladhan.com/v1/timingsByCity?city=Bebra&country=Germany&method=2')
-                .then(r => r.json())
+            fetchJsonWithTimeout('https://api.aladhan.com/v1/timingsByCity?city=Bebra&country=Germany&method=2')
                 .then(d => {
                     const t = d.data.timings;
                     todaysPrayerTimings = t;
